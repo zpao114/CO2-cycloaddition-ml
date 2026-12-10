@@ -766,12 +766,17 @@ def main(argv=None) -> int:
     # ---- Cached baseline ----
     cached_baseline = load_cached_baseline()
     if not cached_baseline.empty:
-        log.info("Cached 3-seed mean R² per model (from %s):",
+        # Pre-flight reference only: the legacy CSV was run on seeds 0/1/2.
+        # The cached arm written to the comparison table is refit in-process
+        # on the same audit seeds as the honest arm (SEEDS above), so the two
+        # columns of honest_vs_cached_comparison.csv are seed-matched.
+        log.info("Legacy cached GroupKFold CSV (seeds 0/1/2), reference only "
+                 "- the cached arm below is refit on the audit seeds (%s):",
                  CACHED_GKF_CSV.name)
         for model_name in MODELS:
             sub = cached_baseline[cached_baseline["model"] == model_name]
             if len(sub):
-                log.info("  %-13s : %+.4f ± %.4f  (3-seed mean R²)",
+                log.info("  %-13s : %+.4f ± %.4f  (legacy CSV, 3 seeds)",
                          model_name, sub["r2_mean"].mean(),
                          sub["r2_mean"].std(ddof=1))
 
@@ -809,8 +814,10 @@ def main(argv=None) -> int:
                              encoding="utf-8-sig")
     log.info("Saved per-fold-stats CSV: %s", per_fold_stats_csv)
 
-    # honest_vs_cached_comparison.csv — per-model summary + gap (honest: 5 seeds; cached CSV baseline: 3 seeds)
-    # Column names align with the cached CSV so reviewers can diff directly
+    # honest_vs_cached_comparison.csv - per-model summary + gap.  Both arms
+    # are refit on the same 5 audit seeds (SEEDS); the legacy 3-seed cached
+    # CSV is only printed as a pre-flight reference and does not enter this
+    # table.  Columns follow the summary.csv layout, one row per model.
     comp_cols = ["model", "n_seeds",
                  "honest_r2_mean", "honest_r2_std",
                  "honest_mae_mean", "honest_rmse_mean",

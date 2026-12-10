@@ -44,6 +44,8 @@ The cached GroupKFold benchmark trains the PCL-AE encoder on ALL rows once, then
 | RF | 5 | +0.3302 ± 0.0214 | +0.3702 ± 0.0028 | +0.0400 |
 | ConcatMLP | 5 | +0.1961 ± 0.0918 | +0.3133 ± 0.0178 | +0.1172 |
 
+**Note on the LGBM zero SD.** The LGBM cached column has an SD of exactly 0.0000, which looks like a copy-paste artifact but is not. The LightGBM configuration here (400 trees, 15 leaves, no `bagging_fraction` / `feature_fraction`, i.e. both at their default 1.0) has no stochastic component, and the GroupKFold folds are identical for every seed; with the cached latent also fixed, every seed produces the same fit, so `random_state` has nothing to act on. The honest LGBM column does vary (SD 0.0616) because there the encoder is retrained per fold and seed and the latent itself changes. This is also why the legacy 3-seed cached CSV and the 5-seed cached arm give the same LGBM R² (0.2881) to float precision while XGB, RF and ConcatMLP differ between the two runs.
+
 ## 4. Per-fold (catalyst-held-out) diagnostics
 
 | held-out catalysts | n(seed×model) | honest R² (mean ± std) | cached R² (mean ± std) | Δ R² (cached − honest) |
