@@ -1,0 +1,6 @@
+substrate,geometry_source,optimization_level,opt_converged,imag_freq_cm1,secondary_imag_freq_cm1,out_file
+PO,ts_PO.xyz,B97-3c/SMD(DMSO),True,-606.64,-31.91,ts_PO.out
+ECH,ts_ECH.xyz,B97-3c/SMD(DMSO),True,-610.1,-15.20,ts_ECH.out
+SO,ts_SO.xyz,B97-3c/SMD(DMSO),False,,,ts_SO.out
+CHO,ts_CHO.xyz,B97-3c/SMD(DMSO),False,,,ts_CHO.out
+IGE,ts_IGE_v2.xyz,B97-3c/SMD(DMSO),True,-225.93,-21.74; -9.60,ts_IGE_v2.out

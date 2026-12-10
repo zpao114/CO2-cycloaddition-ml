@@ -433,3 +433,36 @@ data/CO2_cycloaddition.pdf
 # in their original locations); keep it out of version control.
 /原始数据/
 configs/
+
+# ---------------------------------------------------------------------------
+# SI table generators (revision): the scripts behind Tables S2, S12-S14,
+# S16-S20, S22 and S23, plus the two helper modules they import.
+# ---------------------------------------------------------------------------
+!src/analysis/loso/
+src/analysis/loso/*
+!src/analysis/loso/701_xtb_shap_infra.py
+!src/analysis/loso/701_per_substrate_shap_v2.py
+!src/analysis/external_holdout_multiseed_v2.py
+!src/analysis/diagnostics/
+src/analysis/diagnostics/*
+!src/analysis/diagnostics/generate_shap_for_901.py
+!src/analysis/diagnostics/901_rebuild_matrix.py
+!src/models/benchmarks/304_statistical_significance.py
+!src/models/benchmarks/807_cross_model_shap.py
+!src/models/benchmarks/808_catalyst_control.py
+!src/models/benchmarks/809_condition_control.py
+!src/ci_artifacts/
+src/ci_artifacts/*
+!src/ci_artifacts/generate_y_randomization_v4_100perm.py
+!src/ci_artifacts/generate_year_ood_benchmark.py
+!results/results_si/lomo_v3_full_results.csv
+
+# SI table builders added in the revision (S7, S15, S24-S26)
+!src/analysis/yield_bin_decomposition.py
+!src/analysis/loso/700_loso_lomo_cv.py
+!results/results_si/table_s15_yield_bins.csv
+!dft_validation/results/dft_calibration_stats.csv
+!dft_validation/results/ts_convergence_v2.csv
+# the figure half of 700 stays local
+src/analysis/loso/700_loso_lomo_cv_figures.py
+!src/analysis/diagnostics/903b_rebuild_ml_bootstrap.py
