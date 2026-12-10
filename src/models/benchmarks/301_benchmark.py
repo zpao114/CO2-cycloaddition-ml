@@ -205,6 +205,9 @@ def main():
             elif method == 'pca256':
                 pca = PCA(n_components=256, random_state=42)
                 X_drfp_red = pca.fit_transform(Xd_s).astype(np.float32)
+            # ae128/ae256 compress the DRFP block with the legacy 100-epoch MSE
+            # autoencoder; they are DRFP-reduction variants, not the paper's
+            # Standard-AE control arm (that one is PCL-AE at lambda_prop=0.0).
             elif method == 'ae128':
                 X_drfp_red = train_standard_ae(Xd_s, 128).astype(np.float32)
             elif method == 'ae256':

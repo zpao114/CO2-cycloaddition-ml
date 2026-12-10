@@ -15,6 +15,8 @@ against yield, and one row per encoder is written:
     rho_yield                    Spearman rho between the mean latent code and yield
     n_dims_p<0.01                Kruskal-Wallis across catalyst families, p < 0.01
     silhouette_catalyst_family   silhouette of the latent under catalyst-family labels
+    silhouette_reactant_name     silhouette of the latent under substrate labels
+                                 (the substrate-separation value quoted in SI S3.4)
 
 Both latents are read from disk; nothing is retrained. Inputs:
 
@@ -90,7 +92,8 @@ def per_dim_abs_r(z: np.ndarray, y: np.ndarray) -> np.ndarray:
     return np.array([abs(pearsonr(z[:, k], y)[0]) for k in range(z.shape[1])])
 
 
-def quality_row(name: str, z: np.ndarray, y: np.ndarray, family: np.ndarray) -> dict:
+def quality_row(name: str, z: np.ndarray, y: np.ndarray, family: np.ndarray,
+                substrate: np.ndarray) -> dict:
     abs_r = per_dim_abs_r(z, y)
     n_high = int((abs_r > R_THRESHOLD).sum())
     p_vals = np.array([
@@ -100,6 +103,7 @@ def quality_row(name: str, z: np.ndarray, y: np.ndarray, family: np.ndarray) -> 
     n_sig = int((p_vals < 0.01).sum())
     rho_y = float(spearmanr(z.mean(axis=1), y)[0])
     sil = float(silhouette_score(z, family))
+    sil_sub = float(silhouette_score(z, substrate))
     return {
         "model": name,
         "n_dims": int(z.shape[1]),
@@ -112,6 +116,7 @@ def quality_row(name: str, z: np.ndarray, y: np.ndarray, family: np.ndarray) -> 
         "n_dims_p<0.01": n_sig,
         "fraction_y": n_sig / z.shape[1],
         "silhouette_catalyst_family": sil,
+        "silhouette_reactant_name": sil_sub,
     }
 
 
@@ -119,14 +124,15 @@ def quality_row(name: str, z: np.ndarray, y: np.ndarray, family: np.ndarray) -> 
 def main() -> None:
     df, y = load_table()
     family = df["catalyst_system_type"].fillna("unknown").astype("category").cat.codes.to_numpy()
+    substrate = df["reactant_name"].astype("category").cat.codes.to_numpy()
     print(f"rows={len(df)}  catalyst families={len(np.unique(family))}")
 
     z_std = load_std(df)
     z_pcl = align_pcl(df)
 
     rows = pd.DataFrame([
-        quality_row("standard_ae", z_std, y, family),
-        quality_row("pcl_ae", z_pcl, y, family),
+        quality_row("standard_ae", z_std, y, family, substrate),
+        quality_row("pcl_ae", z_pcl, y, family, substrate),
     ])
     print(rows.to_string(index=False))
     rows.to_csv(OUT_CSV, index=False)

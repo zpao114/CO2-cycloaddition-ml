@@ -162,7 +162,13 @@ from eval_protocol.models import DualBranchANN  # noqa: E402,F401
 
 
 def train_standard_ae(X, latent_dim, epochs=None, batch_size=128, lr=1e-3):
-    """Latent of a reconstruction-only AE (thin wrapper over eval_protocol.nets)."""
+    """Latent of a reconstruction-only AE (thin wrapper over eval_protocol.nets).
+
+    Used here only to compress the DRFP block (128 or 256 dimensions) inside the
+    ablation.  This is *not* the paper's Standard-AE control arm: that arm is the
+    PCL-AE network at ``lambda_prop=0.0`` (``encoders.StandardAEEncoder``), the
+    same 150-epoch trainer used for the PCL-AE column of Table 1.
+    """
     m = train_standard_ae_model(X, latent_dim, EPOCHS_STD_AE if epochs is None else epochs,
                                 batch_size, lr)
     return encode_with_model(m, X)
