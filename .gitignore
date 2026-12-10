@@ -365,6 +365,11 @@ results/results_si/*
 results_pcl_ae/*
 !results_pcl_ae/pcl_ae_latent.npy
 !results_pcl_ae/row_id.csv
+# cached Standard-AE latent (Table 1 control arm) + SI Figure S1 quality table
+!results_pcl_ae_fair_comparison/
+results_pcl_ae_fair_comparison/*
+!results_pcl_ae_fair_comparison/std_ae_cached_latent.npy
+!results_pcl_ae_fair_comparison/latent_quality_canonical.csv
 # Y-randomization (100 permutations)
 !results/results_y_randomization_v4_100perm/
 results/results_y_randomization_v4_100perm/*

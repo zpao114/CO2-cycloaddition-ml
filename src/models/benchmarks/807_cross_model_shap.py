@@ -38,7 +38,6 @@ cross_model_shap_summary.csv   mean SHAP per (substrate, model, feature), LOSO
 cho_contrast.csv               CHO vs terminal SHAP and D with bootstrap CI
 cho_removed_control.csv        terminal SHAP with vs without CHO in training
 contrast_bootstrap_draws.csv   raw bootstrap draws
-fig_cross_model_sub_homo.png
 
 CLI
 ---
@@ -54,7 +53,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
 
 # ── Path bootstrap ───────────────────────────────────────────────────────────
 _SCRIPT_DIR = Path(__file__).resolve().parents[1]
@@ -188,36 +186,7 @@ def main():
     contrast_df = pd.DataFrame(contrast_rows)
     contrast_df.to_csv(contrast_csv, index=False)
 
-    _plot(loso, control, contrast_df, fi, OUT_DIR / "fig_cross_model_sub_homo.png")
     logger.info("All done. Results in %s", OUT_DIR)
-
-
-def _plot(loso, control, contrast_df, fi, path):
-    fig, axes = plt.subplots(1, len(loso), figsize=(6.5 * len(loso), 4.6), sharey=True)
-    x = np.arange(len(SUBSTRATE_ORDER))
-    w = 0.38
-    for ax, model in zip(np.atleast_1d(axes), loso):
-        with_cho = [loso[model][s]["shap_mean"][fi] for s in SUBSTRATE_ORDER]
-        without = [control[model][s]["shap_mean"][fi] if s in control[model] else np.nan
-                   for s in SUBSTRATE_ORDER]
-        ax.bar(x - w / 2, with_cho, w, color="steelblue", edgecolor="black",
-               label="all substrates in training")
-        ax.bar(x + w / 2, without, w, color="lightgray", edgecolor="black", hatch="//",
-               label="CHO removed from training")
-        ax.axhline(0, color="black", linewidth=0.8)
-        ax.set_xticks(x)
-        ax.set_xticklabels([short_label(s) for s in SUBSTRATE_ORDER], rotation=25, ha="right")
-        ax.grid(axis="y", alpha=0.3)
-        r = contrast_df[(contrast_df.model == model) & (contrast_df.quantity == "sub_homo_eV")].iloc[0]
-        ax.set_title(f"{model}   D = {r.D_mean:+.3f} [{r.D_lo:+.3f}, {r.D_hi:+.3f}]")
-    np.atleast_1d(axes)[0].set_ylabel("mean SHAP of sub_homo_eV (held-out substrate)")
-    np.atleast_1d(axes)[-1].legend(loc="upper right", fontsize=8)
-    fig.suptitle("LOSO SHAP of sub_homo_eV: CHO vs terminal epoxides "
-                 "(D = terminal mean - CHO, retrain-bootstrap 95% CI)", y=1.02, fontsize=11)
-    fig.tight_layout()
-    fig.savefig(path, dpi=200, bbox_inches="tight")
-    plt.close(fig)
-    logger.info("Saved figure: %s", path)
 
 
 if __name__ == "__main__":

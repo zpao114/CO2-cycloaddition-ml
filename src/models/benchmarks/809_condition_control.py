@@ -22,15 +22,13 @@ Protocol
     yield.  The held-out substrate never enters the regression or the model.
 
 Cells whose held-out substrate has fewer than MIN_N_RELIABLE rows are written
-with ``descriptive_only=True`` and left out of the figures.
+with ``descriptive_only=True``.
 
 Outputs
 -------
 results_shap_comprehensive/condition_control/
   stratification_summary.csv       — SHAP per (T_bin, substrate)
   residualisation_summary.csv      — residualised SHAP per substrate
-  fig_stratification.png           — heatmap: T_bin × substrate SHAP
-  fig_residualisation.png          — bar chart
 
 Tier placement: tier_si
 Typical runtime: ~6 min
@@ -46,8 +44,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
-import matplotlib.colors as mcolors
 
 _SCRIPT_DIR = Path(__file__).resolve().parents[1]
 for _p in (_SCRIPT_DIR, _SCRIPT_DIR.parent, _SCRIPT_DIR.parent.parent):  # src/models, src, repo root
@@ -165,64 +161,7 @@ def main():
     resid_df = pd.DataFrame(resid_results)
     resid_df.to_csv(OUT_DIR / "residualisation_summary.csv", index=False)
 
-    # ── Plots ────────────────────────────────────────────────────────────────
-    _plot_stratification(strat_df, OUT_DIR)
-    _plot_residualisation(resid_df, OUT_DIR)
     logger.info("All done. Results in %s", OUT_DIR)
-
-
-def _plot_stratification(df: pd.DataFrame, out_dir: Path):
-    if df.empty:
-        return
-    df = df[~df["descriptive_only"]]
-    if df.empty:
-        logger.warning("No stratified cell reaches n >= %d; skipping heatmap", MIN_N_RELIABLE)
-        return
-    pivot = df.pivot_table(
-        index="T_bin", columns="substrate", values="shap_sub_homo"
-    )
-    pivot = pivot.reindex(columns=SUBSTRATE_ORDER)
-    pivot = pivot.sort_index()
-
-    fig, ax = plt.subplots(figsize=(10, 4))
-    im = ax.imshow(pivot.values, aspect="auto", cmap="RdBu_r", vmin=-0.1, vmax=0.1)
-    ax.set_xticks(range(len(pivot.columns)))
-    ax.set_xticklabels([short_label(c) for c in pivot.columns], rotation=25, ha="right")
-    ax.set_yticks(range(len(pivot.index)))
-    ax.set_yticklabels(pivot.index)
-    ax.set_title(f"Stratified SHAP (sub_homo_eV): T bin × substrate (held-out n >= {MIN_N_RELIABLE}; blank = too few rows)")
-    plt.colorbar(im, ax=ax, label="mean SHAP")
-    for i in range(pivot.shape[0]):
-        for j in range(pivot.shape[1]):
-            v = pivot.values[i, j]
-            if not np.isnan(v):
-                ax.text(j, i, f"{v:.3f}", ha="center", va="center", fontsize=8)
-    fig.tight_layout()
-    fig.savefig(out_dir / "fig_stratification.png", dpi=200, bbox_inches="tight")
-    plt.close(fig)
-    logger.info("Saved: %s", out_dir / "fig_stratification.png")
-
-
-def _plot_residualisation(df: pd.DataFrame, out_dir: Path):
-    if df.empty:
-        return
-    pivot = df[~df["descriptive_only"]].set_index("substrate").reindex(SUBSTRATE_ORDER).dropna()
-    if pivot.empty:
-        return
-    x = np.arange(len(pivot))
-    colors = ["tab:orange" if s == CHO_NAME else "tab:blue" for s in pivot.index]
-    fig, ax = plt.subplots(figsize=(8, 4))
-    ax.bar(x, pivot["shap_sub_homo"].values, color=colors, edgecolor="black", alpha=0.8)
-    ax.axhline(0, color="black", linewidth=0.8)
-    ax.set_xticks(x)
-    ax.set_xticklabels([short_label(s) for s in pivot.index], rotation=25, ha="right")
-    ax.set_ylabel("sub_homo_eV SHAP (condition-normalised)")
-    ax.set_title("Condition-residualised SHAP: sub_homo_eV by substrate")
-    ax.grid(axis="y", alpha=0.3)
-    fig.tight_layout()
-    fig.savefig(out_dir / "fig_residualisation.png", dpi=200, bbox_inches="tight")
-    plt.close(fig)
-    logger.info("Saved: %s", out_dir / "fig_residualisation.png")
 
 
 if __name__ == "__main__":

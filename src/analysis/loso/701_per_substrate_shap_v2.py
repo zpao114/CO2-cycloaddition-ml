@@ -15,8 +15,6 @@ Outputs (in ``results_step4_5_v2/per_substrate_shap_v2/``):
     * ``bootstrap_substrate_shap_ci.csv``-100-iter bootstrap CI per (substrate, feature)
     * ``per_substrate_top_features.csv`` -top-5 features per substrate with chem interp
     * ``shap_xtb_values.csv``            -global SHAP matrix (all data)
-    * ``figs/per_substrate_shap_heatmap.png``
-    * ``figs/shap_direction_flip.png``
 
 CLI
 ---
@@ -33,9 +31,6 @@ from pathlib import Path
 
 warnings.filterwarnings("ignore")
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
@@ -65,9 +60,7 @@ from xtb_shap_infra import (  # noqa: E402
 )
 
 OUT_DIR = OUT_BASE / "per_substrate_shap_v2"
-FIG_DIR = OUT_DIR / "figs"
 os.makedirs(OUT_DIR, exist_ok=True)
-os.makedirs(FIG_DIR, exist_ok=True)
 
 
 def per_substrate_shap_table(df, X, names, y) -> pd.DataFrame:
@@ -108,58 +101,6 @@ def top_features_per_substrate(per_sub_df: pd.DataFrame, top_k: int = 5) -> pd.D
                 "interpretation": interp["interpretation"],
             })
     return pd.DataFrame(rows)
-
-
-def plot_per_substrate_heatmap(per_sub_df: pd.DataFrame, out_path: Path, top_k: int = 15):
-    top_feats = (per_sub_df.groupby("feature")["mean_abs_shap"].mean()
-                 .sort_values(ascending=False).head(top_k).index.tolist())
-    sub_df = per_sub_df[per_sub_df["feature"].isin(top_feats)]
-    pivot = sub_df.pivot(index="feature", columns="substrate_held", values="mean_abs_shap")
-    pivot = pivot.loc[top_feats]
-    fig, ax = plt.subplots(figsize=(9, 7))
-    im = ax.imshow(pivot.values, aspect="auto", cmap="YlOrRd")
-    ax.set_xticks(range(pivot.shape[1]))
-    ax.set_xticklabels(
-        [c.replace(" oxide", "").replace(" Isopropyl glycidyl ether", "IGE")
-         for c in pivot.columns], rotation=25, ha="right")
-    ax.set_yticks(range(pivot.shape[0]))
-    ax.set_yticklabels(pivot.index, fontsize=9)
-    for i in range(pivot.shape[0]):
-        for j in range(pivot.shape[1]):
-            v = pivot.values[i, j]
-            ax.text(j, i, f"{v:.1f}", ha="center", va="center", fontsize=7,
-                    color="white" if v > 7 else "black")
-    plt.colorbar(im, ax=ax, label="mean |SHAP| (test rows)")
-    ax.set_title(f"Per-substrate SHAP magnitude -top {top_k} features\n"
-                 "(XTB-only feature space; 701-series v2)")
-    fig.tight_layout()
-    fig.savefig(out_path, dpi=200, bbox_inches="tight")
-    plt.close(fig)
-    logger.info("Saved: %s", out_path)
-
-
-def plot_direction_flip(per_sub_df: pd.DataFrame, out_path: Path, top_k: int = 12):
-    pivot = per_sub_df.pivot(index="feature", columns="substrate_held",
-                             values="mean_signed_shap").fillna(0)
-    top_feats = pivot.var(axis=1).sort_values(ascending=False).head(top_k).index.tolist()
-    plot_df = pivot.loc[top_feats]
-    fig, ax = plt.subplots(figsize=(10, 6))
-    width = 0.16
-    x = np.arange(len(top_feats))
-    for i, sub in enumerate(plot_df.columns):
-        ax.bar(x + (i - 2) * width, plot_df[sub].values, width,
-               label=sub.replace(" oxide", "").replace(" Isopropyl glycidyl ether", "IGE"))
-    ax.axhline(0, color="black", linewidth=0.7)
-    ax.set_xticks(x)
-    ax.set_xticklabels(top_feats, rotation=30, ha="right", fontsize=9)
-    ax.set_ylabel("Mean signed SHAP (percent yield units)")
-    ax.set_title(f"SHAP value direction per substrate -top {top_k} highest-variance features")
-    ax.legend(loc="best", fontsize=8)
-    ax.grid(axis="y", alpha=0.3)
-    fig.tight_layout()
-    fig.savefig(out_path, dpi=200, bbox_inches="tight")
-    plt.close(fig)
-    logger.info("Saved: %s", out_path)
 
 
 def main():
@@ -242,11 +183,8 @@ def main():
     flip_df = pd.DataFrame(flip_rows).sort_values("frac_strong_flip", ascending=False)
     flip_df.to_csv(OUT_DIR / "per_substrate_shap_direction.csv", index=False)
 
-    # 5) Plots
-    plot_per_substrate_heatmap(per_sub_df, FIG_DIR / "per_substrate_shap_heatmap.png")
-    plot_direction_flip(per_sub_df, FIG_DIR / "shap_direction_flip.png")
 
-    # 6) Top-features JSON (consumed by downstream scripts)
+    # 5) Top-features JSON (consumed by downstream scripts)
     summary = {
         "n_rows": int(len(df)),
         "n_features": int(len(names)),
@@ -263,7 +201,7 @@ def main():
     with open(OUT_DIR / "per_substrate_top_features_summary.json", "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2, ensure_ascii=False)
 
-    # 7) Global SHAP matrix (all data, full model)
+    # 6) Global SHAP matrix (all data, full model)
     logger.info("=== Global SHAP (full model, all data) ===")
     try:
         from xtb_shap_infra import train_xgb_shap
@@ -275,7 +213,7 @@ def main():
         global_df.to_csv(global_path, index=False)
         logger.info("Saved: %s (%s)", global_path, global_df.shape)
 
-        # 8) shap_xtb_summary.json -- descriptive SHAP summary; 307 turns the
+        # 7) shap_xtb_summary.json -- descriptive SHAP summary; 307 turns the
         #    full values matrix into a ranked importance table.
         #    Units: percent-yield points (y is 0-100 here).  mean_abs_shap is the
         #    mean over ALL rows of the in-sample global model (descriptive only).

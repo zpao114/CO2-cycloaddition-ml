@@ -19,11 +19,9 @@ matrix_yield_ci.csv/.xlsx    same statistics with organic_base + unknown
                              merged into ``other`` (4 families)
 cho_summary.csv              Cyclohexene oxide only, 4 aggregated families
                              (catalyst_system_type_agg, n, mean_yield, std_yield)
-heatmap_n / heatmap_yield    .png + .pdf
 per_cell_shap.csv            top-3 mean|SHAP| features per 5x5 cell
 per_system_shap.csv          mean|SHAP| (features x 4 families)
 per_system_shap_long.csv     long format of the above
-per_system_shap_heatmap      .png + .pdf
 901_substrate_catalyst_matrix_report.txt
 
 Method notes
@@ -58,10 +56,6 @@ warnings.filterwarnings("ignore")
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
 
 PROJECT_ROOT = os.environ.get("CO2_PROJECT_ROOT", os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")))
 sys.path.insert(0, PROJECT_ROOT)
@@ -84,7 +78,7 @@ N_BOOT = 5000
 SEED = 2026
 MIN_N_CI = 2        # n below this -> CI is NaN
 MIN_N_SHAP = 20     # per-cell SHAP summary needs at least this many rows
-SMALL_N = 5         # cells below this are flagged with '*' in heatmaps
+SMALL_N = 5         # cells below this are flagged as sparse in the report
 
 
 # ---------------------------------------------------------------------------
@@ -201,66 +195,6 @@ def build_shap_tables(sh: pd.DataFrame):
 
 
 # ---------------------------------------------------------------------------
-# Plots
-# ---------------------------------------------------------------------------
-def _annotated_heatmap(values, labels, row_names, col_names, title, cbar_label, cmap, stem):
-    arr = np.ma.masked_invalid(np.asarray(values, dtype=float))
-    cm = plt.get_cmap(cmap).copy()
-    cm.set_bad("#d9d9d9")
-    fig, ax = plt.subplots(figsize=(1.6 * len(col_names) + 3.2, 0.7 * len(row_names) + 2.4))
-    im = ax.imshow(arr, cmap=cm, aspect="auto")
-    ax.set_xticks(range(len(col_names)))
-    ax.set_xticklabels(col_names, rotation=30, ha="right")
-    ax.set_yticks(range(len(row_names)))
-    ax.set_yticklabels(row_names)
-    vmax = np.nanmax(arr) if arr.count() else 1.0
-    vmin = np.nanmin(arr) if arr.count() else 0.0
-    mid = vmin + 0.6 * (vmax - vmin)
-    for i in range(arr.shape[0]):
-        for j in range(arr.shape[1]):
-            v = arr[i, j]
-            dark = (not np.ma.is_masked(v)) and v > mid
-            ax.text(j, i, labels[i][j], ha="center", va="center", fontsize=9,
-                    color="white" if dark else "black")
-    ax.set_title(title, fontsize=11)
-    fig.colorbar(im, ax=ax, label=cbar_label, shrink=0.85)
-    fig.tight_layout()
-    for ext in ("png", "pdf"):
-        fig.savefig(os.path.join(OUT_DIR, f"{stem}.{ext}"), dpi=200)
-    plt.close(fig)
-
-
-def plot_matrix_heatmaps(m5: pd.DataFrame):
-    n = m5.pivot(index="reactant", columns="catalyst_family", values="n") \
-        .reindex(index=SUBSTRATES, columns=FAMILIES_5)
-    y = m5.pivot(index="reactant", columns="catalyst_family", values="yield_mean") \
-        .reindex(index=SUBSTRATES, columns=FAMILIES_5)
-    n_lab = [[str(int(v)) for v in row] for row in n.to_numpy()]
-    y_lab = []
-    for i in range(len(SUBSTRATES)):
-        row = []
-        for j in range(len(FAMILIES_5)):
-            v, nn = y.iat[i, j], int(n.iat[i, j])
-            row.append("n/a" if np.isnan(v) else f"{v:.1f}" + ("*" if nn < SMALL_N else ""))
-        y_lab.append(row)
-    _annotated_heatmap(n.to_numpy(), n_lab, SUBSTRATES, FAMILIES_5,
-                       "Sample size per substrate x catalyst family", "n (rows)",
-                       "Blues", "heatmap_n")
-    _annotated_heatmap(y.to_numpy(), y_lab, SUBSTRATES, FAMILIES_5,
-                       f"Mean yield (%)  (* = n < {SMALL_N}; grey = empty)",
-                       "mean yield (%)", "viridis", "heatmap_yield")
-
-
-def plot_system_shap(per_system: pd.DataFrame, top_k: int = 15):
-    top = per_system.mean(axis=1).sort_values(ascending=False).head(top_k).index
-    sub = per_system.loc[top]
-    lab = [[("n/a" if np.isnan(v) else f"{v:.3f}") for v in row] for row in sub.to_numpy()]
-    _annotated_heatmap(sub.to_numpy(), lab, list(sub.index), list(sub.columns),
-                       "Mean |SHAP| per catalyst family (leave-one-substrate-out, fraction units)",
-                       "mean |SHAP|", "magma_r", "per_system_shap_heatmap")
-
-
-# ---------------------------------------------------------------------------
 # Report
 # ---------------------------------------------------------------------------
 def write_report(df, m5, cho, per_cell, shap_info):
@@ -343,7 +277,6 @@ def main() -> None:
             cho.to_excel(xw, sheet_name="cho_summary", index=False)
     except ImportError:
         print("[901] openpyxl not installed -> matrix_yield_ci.xlsx skipped")
-    plot_matrix_heatmaps(m5)
 
     sparse = m5[m5["n"] < SMALL_N]
     print(f"[901] cells with n < {SMALL_N}: "
@@ -358,7 +291,6 @@ def main() -> None:
         per_cell.to_csv(os.path.join(OUT_DIR, "per_cell_shap.csv"), index=False, encoding="utf-8")
         per_system.to_csv(os.path.join(OUT_DIR, "per_system_shap.csv"), encoding="utf-8")
         long.to_csv(os.path.join(OUT_DIR, "per_system_shap_long.csv"), index=False, encoding="utf-8")
-        plot_system_shap(per_system)
         shap_info = os.path.relpath(SHAP_CSV, PROJECT_ROOT) + " (leave-one-substrate-out, fraction units)"
 
     write_report(df, m5, cho, per_cell, shap_info)

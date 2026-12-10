@@ -12,8 +12,8 @@ metal_halide, ...)?  This controls for CHO happening to pair with a catalyst
 family that differs from the terminal epoxides.
 
 Cells whose held-out substrate has fewer than MIN_N_RELIABLE rows are written
-to the CSV but flagged ``descriptive_only`` and left out of the figure: their
-LOSO R2 and SHAP are dominated by noise.
+to the CSV but flagged ``descriptive_only``: their LOSO R2 and SHAP are
+dominated by noise.
 
 Protocol
 --------
@@ -27,7 +27,6 @@ Outputs
 -------
 results_shap_comprehensive/catalyst_control/
   catalyst_control_summary.csv    — shap_mean per (catalyst_type, substrate)
-  fig_catalyst_control.png       — grouped bar chart
 
 Tier placement: tier_si  (needs tier_main to complete first)
 Typical runtime: ~5 min
@@ -43,8 +42,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
-import matplotlib.patches as mpatches
 
 _SCRIPT_DIR = Path(__file__).resolve().parents[1]
 for _p in (_SCRIPT_DIR, _SCRIPT_DIR.parent, _SCRIPT_DIR.parent.parent):  # src/models, src, repo root
@@ -132,48 +129,6 @@ def main():
     out_csv = OUT_DIR / "catalyst_control_summary.csv"
     results_df.to_csv(out_csv, index=False)
     logger.info("\nSaved: %s\n%s", out_csv, results_df.to_string())
-
-    # ── Plot: faceted by catalyst type ─────────────────────────────────────
-    if results_df.empty:
-        logger.warning("No results — skipping plot")
-        return
-
-    _plot(results_df, OUT_DIR)
-
-
-def _plot(df: pd.DataFrame, out_dir: Path):
-    df = df[~df["descriptive_only"]]
-    if df.empty:
-        logger.warning("No cell reaches n >= %d; skipping figure", MIN_N_RELIABLE)
-        return
-    cat_types = df["catalyst_type"].unique()
-    n_cats = len(cat_types)
-
-    fig, axes = plt.subplots(1, n_cats, figsize=(4 * n_cats, 4), squeeze=False)
-
-    for ax, cat in zip(axes[0], cat_types):
-        sub_df = df[df["catalyst_type"] == cat]
-        pivot = sub_df.pivot_table(index="substrate", values="shap_mean_sub_homo")
-        pivot = pivot.reindex(SUBSTRATE_ORDER).dropna()
-        x = np.arange(len(pivot))
-        colors = ["tab:orange" if s == CHO_NAME else "tab:blue" for s in pivot.index]
-        ax.bar(x, pivot.values.flatten(), color=colors, edgecolor="black", alpha=0.8)
-        ax.axhline(0, color="black", linewidth=0.8)
-        ax.set_xticks(x)
-        ax.set_xticklabels([short_label(s) for s in pivot.index], rotation=25, ha="right")
-        ax.set_ylabel("sub_homo_eV SHAP")
-        ax.set_title(cat.replace("_", " ").title())
-        ax.grid(axis="y", alpha=0.3)
-
-    fig.legend(handles=[mpatches.Patch(color="tab:orange", label="CHO"),
-                        mpatches.Patch(color="tab:blue", label="terminal epoxides")],
-               loc="lower right", ncol=2)
-    fig.suptitle(f"Catalyst-type control: sub_homo_eV SHAP (held-out n >= {MIN_N_RELIABLE} only)",
-                 y=1.02, fontsize=11)
-    fig.tight_layout()
-    fig.savefig(out_dir / "fig_catalyst_control.png", dpi=200, bbox_inches="tight")
-    plt.close(fig)
-    logger.info("Saved: %s", out_dir / "fig_catalyst_control.png")
 
 
 if __name__ == "__main__":

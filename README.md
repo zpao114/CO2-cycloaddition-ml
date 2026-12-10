@@ -32,6 +32,19 @@ python -c "import numpy as np; from src.eval_protocol.encoders import StandardAE
 It should print `(64, 8) True`: the unsupervised baseline is the
 property-co-learning autoencoder with the property term set to zero.
 
+**One Standard-AE, one definition.** Throughout the paper, Standard-AE means
+`train_pcl_ae_model(..., lambda_prop=0.0)` at `PCL_AE_EPOCHS` (150) epochs, i.e.
+the same network, loss and budget as PCL-AE with the supervision term switched
+off; its cached full-data latent is
+`results_pcl_ae_fair_comparison/std_ae_cached_latent.npy`. `nets.StandardAE` /
+`train_standard_ae_model` (a separate MSE reconstruction network, 100 epochs)
+and the `results_pcl_ae/standard_ae_latent.npy` it writes belong to the early
+DRFP-reduction scans and are **not** the paper's control arm. SI Figure S1 is
+scored from the two cached latents above by
+`src/eval_protocol/latent_quality.py`, which writes
+`results_pcl_ae_fair_comparison/latent_quality_canonical.csv`. The rendered
+panel is shipped as `figures/si_fig_s1_latent_quality.png`.
+
 ## Layout
 
 **data/processed/** — Cleaned dataset used in the paper, covering 1,033 CO2

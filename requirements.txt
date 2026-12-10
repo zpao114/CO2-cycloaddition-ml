@@ -39,9 +39,7 @@ joblib>=1.2
 openpyxl>=3.0
 networkx>=2.8
 
-# --- plotting ---
-matplotlib==3.7.1
-seaborn>=0.13
+# --- image I/O ---
 pillow>=10.0
 
 # --- logging ---
