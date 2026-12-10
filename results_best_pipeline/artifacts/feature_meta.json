@@ -1,0 +1,150 @@
+{
+  "pipeline": "PCL-AE-128 + DualBranchANN (lambda=0.2, full data)",
+  "generated_at": "2026-10-29T14:44:04",
+  "n_train_samples": 878,
+  "y_mean": 0.8512985706329346,
+  "y_std": 0.20413227379322052,
+  "drfp_raw_dim": 2048,
+  "drfp_reduced_dim": 128,
+  "drfp_variant": "no_sols",
+  "drfp_col": "drfp wo sols",
+  "xtb_dim": 43,
+  "cond_dim": 7,
+  "inter_dim": 2,
+  "xtb_cond_inter_dim": 52,
+  "xtb_cols": [
+    "sub_homo_eV",
+    "sub_lumo_eV",
+    "sub_gap_eV",
+    "sub_dipole_D",
+    "co2_homo_eV",
+    "co2_lumo_eV",
+    "co2_gap_eV",
+    "cat_homo_eV",
+    "cat_lumo_eV",
+    "cat_gap_eV",
+    "cat_dipole_D",
+    "solv_homo_eV",
+    "solv_lumo_eV",
+    "solv_gap_eV",
+    "delta_E_hl_cat_sub",
+    "global_hardness",
+    "nucleophilicity_index",
+    "cat_homo_eV_min",
+    "cat_lumo_eV_max",
+    "cat_gap_eV_min",
+    "cat_cation_homo_eV",
+    "cat_cation_lumo_eV",
+    "cat_cation_gap_eV",
+    "cat_anion_homo_eV",
+    "cat_anion_lumo_eV",
+    "cat_anion_gap_eV",
+    "cat_cation_dipole_D",
+    "cat_anion_dipole_D",
+    "activation_proxy",
+    "charge_transfer_potential",
+    "ion_pair_interaction",
+    "electrophilicity_cat",
+    "electrodonating_cat",
+    "sub_cat_orbital_match",
+    "gap_ratio",
+    "hardness_ratio",
+    "nucleophilicity_cat",
+    "reaction_polarity",
+    "co2_activation_proxy",
+    "solv_cat_interaction",
+    "solv_sub_interaction",
+    "total_polarity_index",
+    "dielectric_proxy"
+  ],
+  "cond_cols": [
+    "temperature (℃)",
+    "pressure (MPa)",
+    "time (h)",
+    "catalyst_1_loading_mol%",
+    "catalyst_2_loading_mol%",
+    "catalyst_3_loading_mol%",
+    "catalyst_4_loading_mol%"
+  ],
+  "interaction_rules": [
+    {
+      "name": "T * activation_proxy",
+      "cond_idx": 0,
+      "xtb_name": "activation_proxy"
+    },
+    {
+      "name": "P * total_polarity_index",
+      "cond_idx": 1,
+      "xtb_name": "total_polarity_index"
+    }
+  ],
+  "scaler_notes": {
+    "drfp_scaler": "StandardScaler on raw DRFP (no_sols, 2048-D)",
+    "xtb_cond_inter_scaler": "StandardScaler on [X_xtb | X_cond | X_inter]"
+  },
+  "drfp_ablation_meta_source": "D:\\machine-learning\\CO2-cycloaddition\\results_best_pipeline\\drfp_ablation_meta.json",
+  "pcl_ae_kwargs": {
+    "latent_dim": 128,
+    "lambda_prop": 0.2,
+    "pos_weight": 10.0,
+    "epochs": 150,
+    "batch_size": 128,
+    "lr": 0.001
+  },
+  "ann_kwargs": {
+    "hidden": 128,
+    "epochs": 200,
+    "batch_size": 32,
+    "lr": 0.0005,
+    "weight_decay": 0.001,
+    "val_frac": 0.15,
+    "patience": 40
+  },
+  "predictions_csv": "D:\\machine-learning\\CO2-cycloaddition\\results_best_pipeline\\predictions.csv",
+  "cv_metrics": {
+    "protocol": "pretrain_frozen",
+    "protocol_note": "Encoder (scaler + PCL-AE) was fitted once on the whole pool and reused across folds; these CV numbers therefore carry the pretrain-frozen protocol inflation and are a sanity check of the exported artifact only. Honest performance: retrain-per-fold (eval_protocol).",
+    "r2_mean": 0.23277781009674073,
+    "r2_std": 0.07892246926410477,
+    "mae_mean": 0.12445118576288224,
+    "rmse_mean": 0.17764758240765077,
+    "pearson_mean": 0.5082217346059817,
+    "per_fold": [
+      {
+        "fold": 0,
+        "r2": 0.33922338485717773,
+        "mae": 0.12116848677396774,
+        "rmse": 0.17433033414704133,
+        "pearson": 0.5852038905817615
+      },
+      {
+        "fold": 1,
+        "r2": 0.20633715391159058,
+        "mae": 0.14045168459415436,
+        "rmse": 0.19441887509070999,
+        "pearson": 0.4588684844605562
+      },
+      {
+        "fold": 2,
+        "r2": 0.24279028177261353,
+        "mae": 0.1260245442390442,
+        "rmse": 0.18647169224249582,
+        "pearson": 0.5106218111501566
+      },
+      {
+        "fold": 3,
+        "r2": 0.2538502812385559,
+        "mae": 0.10716930031776428,
+        "rmse": 0.15361236285828167,
+        "pearson": 0.5107657885817704
+      },
+      {
+        "fold": 4,
+        "r2": 0.12168794870376587,
+        "mae": 0.1274419128894806,
+        "rmse": 0.17940464769972497,
+        "pearson": 0.475648698255664
+      }
+    ]
+  }
+}

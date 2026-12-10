@@ -369,6 +369,9 @@ results_pcl_ae/*
 !results_pcl_ae_fair_comparison/
 results_pcl_ae_fair_comparison/*
 !results_pcl_ae_fair_comparison/std_ae_cached_latent.npy
+# provenance of that latent (rows / epochs / seed); the multiseed driver
+# refuses to run when this sidecar is missing
+!results_pcl_ae_fair_comparison/std_ae_cached_latent.meta.json
 !results_pcl_ae_fair_comparison/latent_quality_canonical.csv
 # Y-randomization (100 permutations)
 !results/results_y_randomization_v4_100perm/
@@ -419,6 +422,11 @@ results_pcl_ae_fair_comparison_multiseed/console_full_log.txt
 !/results_best_pipeline/drfp_ablation_results.csv
 !/results_best_pipeline/drfp_ablation_meta.json
 !/results_best_pipeline/drfp_selection_nested.json
+# feature schema read by the SHAP drivers (807/808/809); without it the
+# 52-D xTB/condition block silently drops out of the feature matrix
+!/results_best_pipeline/artifacts/
+/results_best_pipeline/artifacts/*
+!/results_best_pipeline/artifacts/feature_meta.json
 
 # ---- DFT validation summaries ----
 !dft_validation/results/
