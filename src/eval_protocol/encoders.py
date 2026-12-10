@@ -6,7 +6,7 @@ The single implementation of every representation encoder used in the paper:
 
 * ``IdentityEncoder``  - no-op (raw DRFP)
 * ``PCAEncoder``       - unsupervised, linear
-* ``StandardAEEncoder``- unsupervised autoencoder
+* ``StandardAEEncoder``- unsupervised baseline (``PCLAEEncoder`` at lambda=0)
 * ``PCLAEEncoder``     - Property Co-Learning AE (supervised by the label y)
 
 All follow ``fit(X, y=None, y_mask=None) -> self`` / ``transform(X)``.
@@ -183,25 +183,6 @@ class _AEBase(BaseEstimator, TransformerMixin):
                                for p in self.model_.parameters()])
 
 
-class _StdAENet(nn.Module):
-    def __init__(self, d, latent, hidden):
-        super().__init__()
-        h1, h2 = hidden
-        self.encoder = nn.Sequential(
-            nn.Linear(d, h1), nn.BatchNorm1d(h1), nn.ReLU(), nn.Dropout(0.2),
-            nn.Linear(h1, h2), nn.BatchNorm1d(h2), nn.ReLU(), nn.Dropout(0.1),
-            nn.Linear(h2, latent),
-        )
-        self.decoder = nn.Sequential(
-            nn.Linear(latent, h2), nn.ReLU(),
-            nn.Linear(h2, h1), nn.BatchNorm1d(h1), nn.ReLU(),
-            nn.Linear(h1, d),
-        )
-
-    def forward(self, x):
-        return self.decoder(self.encoder(x))
-
-
 class _PCLAENet(nn.Module):
     def __init__(self, d, latent, hidden):
         super().__init__()
@@ -221,30 +202,6 @@ class _PCLAENet(nn.Module):
             nn.Linear(64, 32), nn.ReLU(),
             nn.Linear(32, 1),
         )
-
-
-class StandardAEEncoder(_AEBase):
-    requires_y = False
-    _supervised = False
-
-    def __init__(self, latent_dim: int = 64, epochs: int = 100, batch_size: int = 128,
-                 lr: float = 1e-3, hidden: Sequence[int] = (512, 256),
-                 random_state: int = 0, device: str = "cpu",
-                 standardize_input: bool = False):
-        self.standardize_input = standardize_input
-        self.latent_dim = latent_dim
-        self.epochs = epochs
-        self.batch_size = batch_size
-        self.lr = lr
-        self.hidden = hidden
-        self.random_state = random_state
-        self.device = device
-
-    def _build(self, d):
-        return _StdAENet(d, self.latent_dim, tuple(self.hidden))
-
-    def _loss(self, model, xb, yb, mb, y_mean, y_std):
-        return nn.functional.mse_loss(model(xb), xb)
 
 
 class PCLAEEncoder(_AEBase):
@@ -281,3 +238,23 @@ class PCLAEEncoder(_AEBase):
         denom = mb.sum().clamp(min=1.0)
         prop = ((((pred * y_std + y_mean) - yb) ** 2) * mb).sum() / denom
         return recon + float(self.lambda_prop) * prop
+
+
+class StandardAEEncoder(PCLAEEncoder):
+    """Unsupervised baseline: PCL-AE with ``lambda_prop = 0``.
+
+    Same network and same weighted-BCE reconstruction loss as ``PCLAEEncoder``;
+    only the property term is switched off.
+    """
+
+    requires_y = False
+    _supervised = False
+
+    def __init__(self, latent_dim: int = 128, epochs: int = 150,
+                 batch_size: int = 128, lr: float = 1e-3, pos_weight: float = 10.0,
+                 hidden: Sequence[int] = (512, 256), random_state: int = 0,
+                 device: str = "cpu", standardize_input: bool = False):
+        super().__init__(latent_dim=latent_dim, lambda_prop=0.0, epochs=epochs,
+                         batch_size=batch_size, lr=lr, pos_weight=pos_weight,
+                         hidden=hidden, random_state=random_state, device=device,
+                         standardize_input=standardize_input)

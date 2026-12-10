@@ -40,8 +40,6 @@ from typing import Optional
 #   1. $CO2_PROJECT_ROOT env var (must be the absolute path to the repo root)
 #   2. The parent of the directory containing this file (i.e. one level above
 #      `src/paths.py`), which is the canonical repo root.
-#   3. Fallback to the documented hard-coded path on Windows.
-DEFAULT_PROJECT_ROOT = r"D:\machine-learning\CO2-cycloaddition"
 
 
 def _resolve_project_root() -> Path:
@@ -56,7 +54,10 @@ def _resolve_project_root() -> Path:
     if (inferred / "src" / "paths.py").exists() and (inferred / "README.md").exists():
         return inferred
 
-    return Path(DEFAULT_PROJECT_ROOT).resolve()
+    raise RuntimeError(
+        "cannot locate the repository root from "
+        f"{here}; set CO2_PROJECT_ROOT to the repository root"
+    )
 
 
 PROJECT_ROOT: Path = _resolve_project_root()

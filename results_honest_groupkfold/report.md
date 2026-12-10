@@ -46,7 +46,7 @@ The cached GroupKFold benchmark trains the PCL-AE encoder on ALL rows once, then
 
 ## 4. Per-fold (catalyst-held-out) diagnostics
 
-| held-out catalysts | n(seed×fold) | honest R² (mean ± std) | cached R² (mean ± std) | Δ R² (cached − honest) |
+| held-out catalysts | n(seed×model) | honest R² (mean ± std) | cached R² (mean ± std) | Δ R² (cached − honest) |
 |---|---|---|---|---|
 | ionic_liquid | 20 | +0.2284 ± 0.0520 | +0.1544 ± 0.1189 | -0.0740 |
 | metal_halide | 20 | +0.3020 ± 0.0480 | +0.3733 ± 0.0275 | +0.0713 |

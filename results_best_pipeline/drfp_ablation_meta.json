@@ -1,0 +1,31 @@
+{
+  "selection_note": "best_variant is selected by CV on the 85% train pool only (holdout untouched). best_r2 is the SELECTION score and is optimistic; use nested_outer_r2 / holdout for reporting.",
+  "nested_outer_r2": 0.1547865287157747,
+  "selection_optimism": -0.010218323836013954,
+  "selection_frequency": {
+    "no_sols": 4,
+    "full": 1
+  },
+  "best_variant": "no_sols",
+  "best_r2": 0.14456820487976074,
+  "best_drfp_col": "drfp wo sols",
+  "best_label": "DRFP_no_sols",
+  "all_variants": {
+    "full": {
+      "r2": 0.1321502923965454,
+      "drfp_col": "drfp"
+    },
+    "reactants": {
+      "r2": 0.10072362422943115,
+      "drfp_col": "drfp React"
+    },
+    "no_cats": {
+      "r2": 0.11324584484100342,
+      "drfp_col": "drfp wo cats"
+    },
+    "no_sols": {
+      "r2": 0.14456820487976074,
+      "drfp_col": "drfp wo sols"
+    }
+  }
+}

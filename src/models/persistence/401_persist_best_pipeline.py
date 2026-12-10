@@ -4,8 +4,7 @@
 ============================
 
 Persist the stage-2 best pipeline (PCL-AE-128 DRFP reducer + DualBranchANN)
-so that downstream scripts (e.g. 705_virtual_screening.py) can score
-new reactions without re-training.
+so that downstream scripts can score new reactions without re-training.
 
 The property-co-learning weight lambda_prop is exposed as a CLI argument.
 Its default is config.BEST_LAMBDA_PROP, which config.py reads from
@@ -21,7 +20,6 @@ Outputs (all under results_best_pipeline/artifacts/):
   - training_metrics.json         : R^2 / MAE / RMSE from 5-fold CV (sanity)
   - save_best_model_report.txt    : human-readable summary
   - predictions.csv               : per-training-row OOF + in-sample preds
-                                   (consumed by 310_known_top10_baseline.py)
 
 Usage:
   python 401_persist_best_pipeline.py                  # use default lambda from config.py
@@ -84,7 +82,7 @@ EPOCHS_ANN = 200
 
 
 # ----------------------------------------------------------------------
-# Model architectures (mirrored from 08_benchmark.py)
+# Model architectures (same as the benchmark script)
 # ----------------------------------------------------------------------
 
 from eval_protocol.nets import PropertyCoLearningAE, train_pcl_ae_model  # noqa: E402,F401

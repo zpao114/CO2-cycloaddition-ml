@@ -99,12 +99,10 @@ results_transferability/
 results_virtual_screening/
 results/
 
-# 5 paper-promised artefacts
+# paper-promised artefacts (results_external_holdout is whitelisted below)
 !results_honest_groupkfold/**
-!results_external_holdout/**
 !results_pcl_ae_fair_comparison_multiseed/**
 !results_substrate_catalyst_matrix/**
-!results_permuted_ablation/**
 
 # ============================================================
 # data/
@@ -199,16 +197,17 @@ docs/pipeline_notes/
 docs/supplementary/
 
 # ============================================================
-# src/analysis/ — only paper-promised scripts
+# src/analysis/ — paper-promised scripts only (the parent dir must
+# be re-included before individual files can be)
 # ============================================================
-src/analysis/honest_groupkfold_ablation.py
-src/analysis/pcl_ae_fair_comparison.py
-src/analysis/pcl_ae_perfold_retrain.py
-src/analysis/permuted_feature_ablation.py
-src/analysis/_main_with_seed.py
-src/analysis/_verify_split_v2.py
-src/analysis/_verify_split_v3.py
-src/analysis/regenerate_loso_predictions.py
+!src/analysis/
+src/analysis/*
+!src/analysis/pcl_ae_fair_comparison.py
+!src/analysis/pcl_ae_fair_comparison_multiseed.py
+!src/analysis/honest_groupkfold_ablation.py
+!src/analysis/eval_controls_audit.py
+!src/analysis/pcl_ae_perfold_retrain.py
+!src/analysis/regenerate_loso_predictions.py
 
 # Author/Cursor docx-conversion workflow (kept locally only, never commit)
 src/analysis/diagnostics/convert_paper_to_docx.py
@@ -278,7 +277,7 @@ paper_text/
 # local extra results_* (not paper-promised) — NOT committed
 # ============================================================
 results_drfp_ablation_deep/
-results_eval_controls/
+results_permuted_ablation/
 results_orchestrator/
 results_publication_bias_sensitivity/
 
@@ -286,40 +285,43 @@ results_publication_bias_sensitivity/
 # Author-local temp / backups / audit docs — NOT committed
 # ============================================================
 .acl-recovery/
+.workbuddy/
+*.bak
 _tmp_*
 _t.png
 AUDIT_REPORT.md
 FULL_RUN_PIPELINE.md
 REBUILD_SUMMARY.md
 _review_plan.md
+旧_清单.md
 jcim_checklist.pdf
 _audit_shards/
 _baseline_pre_fix_20261028/
 _phaseD_backup_20261029/
+_revision_backup_*/
 _proofread_fix_work/
 _si_fig_originals_backup/
 sp_*.out 2
 configs/project.yaml
 
 # ============================================================
-# Repo scope — core pipeline only
+# Repo scope — core pipeline + the paper's analysis drivers
 # (data -> features -> models -> RSEP eval -> DFT validation)
-# Analysis / SI-artifact / figure / test scripts are kept locally,
-# not committed.
+# Figure, docx-conversion and test scripts stay local.
 # ============================================================
 src/orchestrator.py
-src/analysis/
 src/ci_artifacts/
 tests/
 src/models/screening/
 src/models/benchmarks/*
 !src/models/benchmarks/__init__.py
 !src/models/benchmarks/301_benchmark.py
-src/data/104b_run_xtb_extended.py
-src/data/201_ablation.py
 src/data/802_pcl_ae_visualization.py
 src/data/108_rebuild_from_registry.py
-src/data/chem_registry.py
+# name -> SMILES registry, imported by 101/102/104c
+!src/data/chem_registry.py
+# xTB runner; 104c and 105b load its helpers by path
+!src/data/104b_run_xtb_extended.py
 src/data/probe_ext_names.py
 src/data_overview.py
 src/shap_explanation.py
@@ -357,6 +359,12 @@ results/results_shap_comprehensive/condition_control/*
 !results/results_si/
 results/results_si/*
 !results/results_si/year_ood_benchmark.csv
+!results/results_si/groupkfold_v3_full_results.csv
+# cached encoder latents read by the analysis drivers
+!results_pcl_ae/
+results_pcl_ae/*
+!results_pcl_ae/pcl_ae_latent.npy
+!results_pcl_ae/row_id.csv
 # Y-randomization (100 permutations)
 !results/results_y_randomization_v4_100perm/
 results/results_y_randomization_v4_100perm/*
@@ -381,6 +389,13 @@ results/results_y_randomization_v4_100perm/*
 !/results_step7_improved_loso/
 /results_step7_improved_loso/*
 !/results_step7_improved_loso/loso_predictions.csv
+# external holdout: only the multi-seed summary backs Table S22
+!/results_external_holdout/
+/results_external_holdout/*
+!/results_external_holdout/multiseed_v2_summary.csv
+# run logs and console dumps are not results
+*.log
+results_pcl_ae_fair_comparison_multiseed/console_full_log.txt
 # Wilcoxon statistical test
 !/results_statistical_test/
 /results_statistical_test/*
@@ -393,10 +408,12 @@ results/results_y_randomization_v4_100perm/*
 !/results_lambda_ablation/
 /results_lambda_ablation/*
 !/results_lambda_ablation/lambda_results.csv
-# DRFP variant ablation
+# DRFP variant ablation — config.py reads the meta at import time
 !/results_best_pipeline/
 /results_best_pipeline/*
 !/results_best_pipeline/drfp_ablation_results.csv
+!/results_best_pipeline/drfp_ablation_meta.json
+!/results_best_pipeline/drfp_selection_nested.json
 
 # ---- DFT validation summaries ----
 !dft_validation/results/
@@ -411,3 +428,8 @@ dft_validation/results/*
 # ============================================================
 data/CO2_cycloaddition.pdf
 /backup/
+
+# Local archive copy of the paper datasets (same data already tracked
+# in their original locations); keep it out of version control.
+/原始数据/
+configs/

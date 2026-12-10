@@ -136,13 +136,8 @@ BEST_DRFP_VARIANT = _load_best_drfp_variant()
 
 
 # ════════════════════════════════════════════════════════════════════════════════
-# External I/O paths and rate limits (consumed by 102_smiles.py, 104b_run_xtb*.py)
+# External I/O (consumed by 102_smiles.py)
 # ════════════════════════════════════════════════════════════════════════════════
-
-# Path to geckodriver.exe on Windows. Used by 102_smiles.py for Selenium-based
-# PubChem fallback after Cactus. If file does not exist at runtime, 102 silently
-# falls back to Cactus-only mode.
-GECKODRIVER_PATH = r"C:\tools\geckodriver.exe"
 
 # Cactus NCI-CADD name→SMILES resolver: minimum delay between HTTP requests.
 # Official Cactus etiquette recommends ≥1 req/s to avoid temporary IP ban.

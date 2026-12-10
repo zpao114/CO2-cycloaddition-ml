@@ -1,0 +1,51 @@
+{
+  "outer_r2_nested": 0.1547865287157747,
+  "inner_best_r2_mean": 0.12924640255382008,
+  "optimism": -0.025540126161954613,
+  "selection_frequency": {
+    "no_sols": 4,
+    "full": 1
+  },
+  "final_choice": "no_sols",
+  "final_choice_inner_scores": {
+    "full": 0.1013626739622947,
+    "reactants": 0.07733997608039633,
+    "no_cats": 0.09290920276833081,
+    "no_sols": 0.10369776787360852
+  },
+  "per_outer_fold_choice": [
+    {
+      "fold": 0,
+      "choice": "no_sols",
+      "inner_r2": 0.06763091995575554,
+      "outer_r2": 0.2935523901678624
+    },
+    {
+      "fold": 1,
+      "choice": "no_sols",
+      "inner_r2": 0.118251525924296,
+      "outer_r2": 0.216402026776923
+    },
+    {
+      "fold": 2,
+      "choice": "no_sols",
+      "inner_r2": 0.12395763941852567,
+      "outer_r2": 0.25247717649141765
+    },
+    {
+      "fold": 3,
+      "choice": "no_sols",
+      "inner_r2": 0.20453307725001046,
+      "outer_r2": -0.15574286752976496
+    },
+    {
+      "fold": 4,
+      "choice": "full",
+      "inner_r2": 0.1318588502205127,
+      "outer_r2": 0.0334088034415847
+    }
+  ],
+  "stage": "drfp_variant",
+  "model": "XGB",
+  "sweep_best_r2": 0.14456820487976074
+}

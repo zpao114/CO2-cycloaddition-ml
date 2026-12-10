@@ -117,7 +117,8 @@ def lambda_dose_response(
     splits: Sequence,
     encoder_factory: Callable[[float, int], object],      # (lambda, seed) -> encoder
     regressor_factory: Callable[[int], object],
-    lambdas: Sequence[float] = (0.0, 10.0, 50.0, 150.0, 500.0),
+    # grid used for Table S21 (results_eval_controls/lambda_dose_response.csv)
+    lambdas: Sequence[float] = (0.0, 0.2, 10.0, 50.0, 500.0),
     seeds: Sequence[int] = (0,),
     inner_groups: Optional[np.ndarray] = None,
 ) -> Dict:

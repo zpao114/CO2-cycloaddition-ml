@@ -15,7 +15,7 @@ smiles_baseline.json                        (diagnostic only)
 Strategy
 --------
 1. Strict exact-name lookup in chem_registry.py (single source of truth,
-   shared with 108_rebuild_from_registry.py and 104c_run_xtb_registry.py).
+   shared with 104c_run_xtb_registry.py).
    No substring matching and no RDKit fallback: an unknown name raises
    KeyError so it is reviewed and added to the registry.
 2. RXN_SMILES = '<reactants>.<catalysts>.<solvents>>>products'.

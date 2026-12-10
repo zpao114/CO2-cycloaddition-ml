@@ -19,7 +19,6 @@ Exports:
 
 Downstream consumers:
     301_benchmark.py            (line 37)
-    801_drfp_ablation_deep_analysis.py (line 37)
 
 Notes:
     * This module is the de-facto 'tool subset' of 201_ablation.py.

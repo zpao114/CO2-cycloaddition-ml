@@ -4,8 +4,7 @@
 ==================
 
 Persist the stage-2 best pipeline (PCL-AE-128 DRFP reducer + DualBranchANN)
-so that downstream scripts (e.g. 705_virtual_screening.py) can score
-new reactions without re-training.
+so that downstream scripts can score new reactions without re-training.
 
 The property-co-learning weight lambda_prop is exposed as a CLI argument.
 The 9-point ablation (lambda ∈ {0.0, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 5.0, 10.0})
@@ -77,7 +76,7 @@ EPOCHS_ANN = 200
 
 
 # ----------------------------------------------------------------------
-# Model architectures (mirrored from 08_benchmark.py)
+# Model architectures (same as the benchmark script)
 # ----------------------------------------------------------------------
 
 from eval_protocol.nets import PropertyCoLearningAE, train_pcl_ae_model  # noqa: E402,F401

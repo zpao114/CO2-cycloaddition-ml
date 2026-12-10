@@ -1,14 +1,15 @@
 # CO2 Cycloaddition ML Pipeline — runtime dependencies
-# Pinned versions reflect the tested environment at last end-to-end run
-# (2026-08-21, conda env `env_drfp` at D:\co2\env_drfp).
+# Tested with Python 3.11.14 (3.10 should also work) on Windows 11,
+# conda env `env_drfp`.
 #
 # Reproduce with:
 #   pip install -r requirements.txt
 #   conda install -c conda-forge xtb==22.1
 #
-# Versions marked `==` are the ones verified by the latest run;
-# ranges (>=, <) on a few high-velocity packages allow pip to pick
-# recent compatible releases on a fresh install.
+# Versions installed in the tested environment for the five range-pinned
+# packages: pandas 3.0.3, xgboost 2.1.1, lightgbm 4.6.0, torch 2.7.0+cu128,
+# rdkit 2025.9.6. Ranges are kept so that a fresh install can pick newer
+# compatible wheels.
 
 # --- core numerical / tabular ---
 numpy==1.26.4
@@ -47,10 +48,6 @@ pillow>=10.0
 loguru>=0.7
 
 # --- external CLIs (not pip-installable; listed for completeness) ---
-# xtb >= 22.1       # https://github.com/grimme-lab/xtb        (used by 104_run_xtb.py)
-# ORCA >= 6.0       # https://orcaforum.cec.mpg.de/           (used by 5xx_*)
-
-# --- optional: UMAP panel in 802_pcl_ae_visualization.py ---
-umap-learn==0.5.12
-pynndescent==0.7.0
+# xtb >= 22.1       # https://github.com/grimme-lab/xtb   (used by 104b_run_xtb_extended.py)
+# ORCA >= 6.0       # https://orcaforum.cec.mpg.de/       (used by 5xx_*)
 

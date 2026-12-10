@@ -66,7 +66,7 @@ logger = logging.getLogger('external_validation')
 
 
 # =====================================================================
-# 数据加载（复用 08_benchmark.py 的逻辑）
+# 数据加载（与 benchmark 脚本一致）
 # =====================================================================
 def _col(df, key):
     """模糊匹配列名（兼容编码导致的乱码）"""
@@ -183,7 +183,7 @@ def load_data(use_holdout_train=True):
 
 
 # =====================================================================
-# 模型定义（复用 08_benchmark.py）
+# 模型定义（与 benchmark 脚本一致）
 # =====================================================================
 def train_pcl_ae(X_train, y_train, latent_dim=128, lambda_prop=None,
                  epochs=PCL_AE_EPOCHS, batch_size=128, lr=1e-3):

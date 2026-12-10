@@ -7,7 +7,7 @@ co2_drfp_xtb_extended.csv          (master table after Tier 1)
 
 Outputs
 -------
-results/results_data_split/data_split.json         — consumed by 401/501 persistence and paths_audit.py
+results/results_data_split/data_split.json         — consumed by 401/501 persistence
 results/results_data_split/data_split_summary.txt  — human-readable report
 
 NOTE: As of 2026-08-18, paths.DATA_SPLIT_JSON resolves to
