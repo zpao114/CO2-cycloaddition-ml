@@ -101,8 +101,14 @@ results/
 
 # paper-promised artefacts (results_external_holdout is whitelisted below)
 !results_honest_groupkfold/**
+# generated narrative of honest_groupkfold_ablation.py; the numbers are in the
+# csv/json beside it and the seed note is SI Section S4.3, so it stays untracked
+results_honest_groupkfold/report.md
 !results_pcl_ae_fair_comparison_multiseed/**
 !results_substrate_catalyst_matrix/**
+# console dump of 901_rebuild_matrix.py; it repeats the matrix CSVs and carries
+# local absolute paths, so it stays untracked
+results_substrate_catalyst_matrix/901_substrate_catalyst_matrix_report.txt
 
 # ============================================================
 # data/
@@ -341,6 +347,11 @@ results/*
 !results/results_cho_diagnostic/
 results/results_cho_diagnostic/*
 !results/results_cho_diagnostic/co2_drfp_xtb_extended.csv
+# split manifest read by 201_ablation / 301 / 304 / 700 / 903b and
+# external_holdout_multiseed_v2 at load_manifest(); v2 carries row_ids + data_hash
+!results/results_data_split/
+results/results_data_split/*
+!results/results_data_split/data_split.json
 # SHAP comprehensive evidence
 !results/results_shap_comprehensive/
 results/results_shap_comprehensive/*
