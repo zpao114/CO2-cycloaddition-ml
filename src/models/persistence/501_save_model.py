@@ -57,7 +57,7 @@ from eval_protocol.models import fit_predict_dual  # noqa: E402  (inner-val earl
 from utils_rxn import read_drfp, get_best_drfp_variant, XTB_COLS
 from utils_features import require_cond_cols
 
-DATA_EXTENDED = os.path.join(PROJECT_ROOT, 'data/processed/co2_drfp_xtb_extended.csv')
+DATA_EXTENDED = os.path.join(PROJECT_ROOT, 'results', 'results_cho_diagnostic', 'co2_drfp_xtb_extended.csv')
 OUTPUT_DIR = os.path.join(PROJECT_ROOT, "results_best_pipeline")
 ARTIFACT_DIR = os.path.join(OUTPUT_DIR, "artifacts")
 os.makedirs(ARTIFACT_DIR, exist_ok=True)
